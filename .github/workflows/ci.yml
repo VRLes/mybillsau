@@ -1,6 +1,5 @@
 # Checks every pull request (and every push to main) before it can be merged.
-# Typecheck, tests and build must pass. Lint only reports for now (it used to
-# fail on old react-hooks/set-state-in-effect errors); make it blocking later.
+# Lint, typecheck, tests and build must all pass.
 # CI gets no real secrets: the app reads no environment variables to build.
 
 name: CI
@@ -44,6 +43,5 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Lint (report only)
+      - name: Lint
         run: npm run lint
-        continue-on-error: true
