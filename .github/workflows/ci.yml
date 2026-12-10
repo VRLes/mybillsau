@@ -1,6 +1,6 @@
 # Checks every pull request (and every push to main) before it can be merged.
-# Typecheck, tests and build must pass. Lint only reports for now, because it
-# still fails on old react-hooks/set-state-in-effect errors.
+# Typecheck, tests and build must pass. Lint only reports for now (it used to
+# fail on old react-hooks/set-state-in-effect errors); make it blocking later.
 # CI gets no real secrets: the app reads no environment variables to build.
 
 name: CI
@@ -25,7 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Match the Node version Vercel builds with.
+      # Should match the Node version Vercel builds with
+      # (Vercel → Project → Settings → Build and Deployment → Node.js Version).
       - uses: actions/setup-node@v4
         with:
           node-version: 22
