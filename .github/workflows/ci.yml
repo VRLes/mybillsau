@@ -1,0 +1,48 @@
+# Checks every pull request (and every push to main) before it can be merged.
+# Typecheck, tests and build must pass. Lint only reports for now, because it
+# still fails on old react-hooks/set-state-in-effect errors.
+# CI gets no real secrets: the app reads no environment variables to build.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Match the Node version Vercel builds with.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # next typegen writes the route types that tsc needs.
+      - name: Typecheck
+        run: npx next typegen && npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Lint (report only)
+        run: npm run lint
+        continue-on-error: true
